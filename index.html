@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Concordia Vault">
+<meta name="theme-color" content="#04040a">
+<title>CONCORDIA — Design Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #04040a;
+  --deep: #080810;
+  --panel: #0c0c18;
+  --panel2: #0f0f1e;
+  --border: #1a1a32;
+  --border2: #262648;
+  --gold: #c9a84c;
+  --gold-dim: #6a5520;
+  --gold-bright: #f0d878;
+  --gold-glow: rgba(201,168,76,0.18);
+  --cyan: #4ac9c9;
+  --cyan-dim: #1a4a4a;
+  --red: #e05555;
+  --red-dim: #4a1a1a;
+  --purple: #9b6df0;
+  --purple-dim: #2e1660;
+  --orange: #e8844a;
+  --orange-dim: #4a2810;
+  --blue: #4a88e8;
+  --blue-dim: #102040;
+  --green: #4ac97a;
+  --green-dim: #0f3020;
+  --text: #c0c0e0;
+  --text-dim: #585878;
+  --text-bright: #e8e8ff;
+  --text-mid: #8888aa;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; }
+
+html, body { height:100%; }
+
+body {
+background: var(–void);
+color: var(–text);
+font-family: ‘Crimson Pro’, Georgia, serif;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
+
+/* Ambient noise texture */
+body::before {
+content:’’;
+position:fixed; inset:0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.03’/%3E%3C/svg%3E”);
+pointer-events:none; z-index:998; opacity:0.4;
+}
+
+/* Scanlines */
+body::after {
+content:’’;
+position:fixed; inset:0;
+background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.06) 3px, rgba(0,0,0,0.06) 4px);
+pointer-events:none; z-index:997;
+}
+
+/* ── TOP HEADER ── */
+header {
+flex-shrink: 0;
+display:flex; align-items:center; justify-content:space-between;
+padding: 0 28px;
+height: 58px;
+border-bottom: 1px solid var(–border);
+background: linear-gradient(180deg, rgba(201,168,76,0.05) 0%, transparent 100%);
+position:relative; z-index:50;
+}
+
+.logo {
+display:flex; align-items:baseline; gap:12px;
+}
+
+.logo-name {
+font-family:‘Cinzel’, serif;
+font-weight:900;
+font-size:20px;
+letter-spacing:0.35em;
+color: var(–gold-bright);
+text-shadow: 0 0 30px rgba(201,168,76,0.5);
+}
+
+.logo-sep { color: var(–border2); font-family:‘Share Tech Mono’, monospace; }
+
+.logo-sub {
+font-family:‘Share Tech Mono’, monospace;
+font-size:9px;
+letter-spacing:0.2em;
+color: var(–gold-dim);
+text-transform:uppercase;
+}
+
+.header-center {
+display:flex; gap:4px;
+}
+
+.nav-tab {
+display:flex; align-items:center; gap:7px;
+padding: 6px 16px;
+background:none; border:none;
+font-family:‘Share Tech Mono’, monospace;
+font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+color: var(–text-dim);
+cursor:pointer; border-radius:3px;
+transition: all 0.15s;
+position:relative;
+}
+
+.nav-tab:hover { color: var(–text); background: rgba(255,255,255,0.03); }
+
+.nav-tab.active {
+color: var(–gold);
+background: rgba(201,168,76,0.08);
+}
+
+.nav-tab.active::after {
+content:’’;
+position:absolute; bottom:-1px; left:0; right:0; height:1px;
+background: var(–gold);
+}
+
+.nav-tab .tab-icon { font-size:13px; }
+
+.header-right {
+display:flex; align-items:center; gap:16px;
+}
+
+.stat-pill {
+display:flex; align-items:center; gap:6px;
+font-family:‘Share Tech Mono’, monospace;
+font-size:10px; color: var(–text-dim);
+}
+
+.stat-pill .num { color: var(–gold); font-size:14px; }
+
+.btn-primary {
+background: var(–gold);
+color: var(–void);
+border:none; border-radius:3px;
+padding: 7px 18px;
+font-family:‘Cinzel’, serif;
+font-size:10px; font-weight:700; letter-spacing:0.15em;
+cursor:pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(–gold-bright); box-shadow: 0 0 20px rgba(201,168,76,0.35); }
+
+/* ── MAIN LAYOUT ── */
+.workspace {
+flex:1; display:flex; overflow:hidden; position:relative; z-index:1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+width: 200px; flex-shrink:0;
+border-right: 1px solid var(–border);
+display:flex; flex-direction:column;
+background: rgba(8,8,16,0.7);
+overflow-y:auto;
+}
+
+.sidebar::-webkit-scrollbar { width:3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(–border2); border-radius:2px; }
+
+.sb-section { padding: 16px 0 8px; }
+
+.sb-label {
+font-family:‘Share Tech Mono’, monospace;
+font-size:8px; letter-spacing:0.22em; text-transform:uppercase;
+color: var(–text-dim);
+padding: 0 16px 8px;
+}
+
+.sb-btn {
+display:flex; align-items:center; gap:9px;
+width:100%; padding: 8px 16px;
+background:none; border:none; border-left: 2px solid transparent;
+color: var(–text-dim);
+font-family:‘Share Tech Mono’, monospace;
+font-size:10px; letter-spacing:0.06em;
+text-align:left; cursor:pointer;
+transition: all 0.15s;
+}
+.sb-btn:hover { color: var(–text); background: rgba(255,255,255,0.02); }
+.sb-btn.active { color: var(–gold); border-left-color: var(–gold); background: rgba(201,168,76,0.06); }
+
+.sb-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+.sb-count {
+margin-left:auto;
+font-size:9px; color: var(–text-dim);
+background: rgba(255,255,255,0.05);
+padding:1px 5px; border-radius:8px;
+}
+
+.sb-divider { height:1px; background: var(–border); margin: 8px 16px; }
+
+.tag-section { padding: 8px 16px 16px; }
+.tag-section-label {
+font-family:‘Share Tech Mono’, monospace;
+font-size:8px; letter-spacing:0.22em; text-transform:uppercase;
+color: var(–text-dim); margin-bottom:8px;
+}
+.tag-cloud { display:flex; flex-wrap:wrap; gap:4px; }
+.tag-pill {
+font-family:‘Share Tech Mono’, monospace;
+font-size:8px; letter-spacing:0.04em;
+padding:2px 7px; border-radius:2px;
+border:1px solid var(–border);
+color: var(–text-dim); cursor:pointer;
+background:none; transition: all 0.15s;
+}
+.tag-pill:hover { border-color: var(–gold-dim); color: var(–gold); }
+.tag-pill.active { border-color: var(–gold); color: var(–gold); background: rgba(201,168,76,0.1); }
+
+/* ── CONTENT AREA ── */
+.content {
+flex:1; overflow:hidden; display:flex; flex-direction:column;
+}
+
+/* ── TOOLBAR ── */
+.toolbar {
+display:flex; align-items:center; gap:10px;
+padding: 12px 24px;
+border-bottom: 1px solid var(–border);
+background: rgba(12,12,24,0.8);
+flex-shrink:0;
+}
+
+.search-wrap { position:relative; flex:1; max-width:320px; }
+.search-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color: var(–text-dim); font-size:14px; pointer-events:none; }
+.search-input {
+width:100%; background: var(–deep);
+border:1px solid var(–border); border-radius:3px;
+padding:7px 10px 7px 32px;
+color: var(–text); font-family:‘Share Tech Mono’, monospace; font-size:11px;
+outline:none; transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(–gold-dim); }
+.search-input::placeholder { color: var(–text-dim); }
+
+.filter-select {
+background: var(–deep); border:1px solid var(–border); border-radius:3px;
+padding:7px 10px;
+color: var(–text-dim); font-family:‘Share Tech Mono’, monospace; font-size:10px;
+outline:none; cursor:pointer;
+}
+.filter-select option { background: var(–deep); }
+
+.view-toggles { display:flex; gap:3px; margin-left:auto; }
+.view-toggle {
+background:none; border:1px solid var(–border); border-radius:3px;
+padding:6px 10px; color: var(–text-dim); cursor:pointer; font-size:13px;
+transition: all 0.15s;
+}
+.view-toggle:hover { border-color: var(–border2); color: var(–text); }
+.view-toggle.active { border-color: var(–gold-dim); color: var(–gold); background: rgba(201,168,76,0.08); }
+
+/* ── VIEW PANELS ── */
+.view-panel { flex:1; overflow:auto; padding:24px; display:none; }
+.view-panel.active { display:block; }
+.view-panel#view-forge { padding:0; overflow:hidden; display:none; }
+.view-panel#view-forge.active { display:block; }
+.view-panel::-webkit-scrollbar { width:4px; }
+.view-panel::-webkit-scrollbar-thumb { background: var(–border2); border-radius:2px; }
+
+/* ── GRID VIEW ── */
+.cards-grid {
+display:grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap:14px;
+}
+
+.card {
+background: var(–panel);
+border:1px solid var(–border);
+border-radius:5px;
+padding:18px;
+cursor:pointer;
+transition: all 0.2s;
+position:relative; overflow:hidden;
+animation: fadeUp 0.3s ease both;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.card::before {
+content:’’;
+position:absolute; top:0; left:0; right:0; height:2px;
+background: var(–card-color, var(–gold));
+opacity:0.5; transition: opacity 0.2s;
+}
+.card:hover { border-color: var(–border2); transform:translateY(-2px); box-shadow:0 12px 40px rgba(0,0,0,0.5); }
+.card:hover::before { opacity:1; }
+
+.card-type-badge {
+font-family:‘Share Tech Mono’, monospace;
+font-size:8px; letter-spacing:0.2em; text-transform:uppercase;
+color: var(–card-color, var(–gold));
+margin-bottom:8px; display:flex; align-items:center; gap:5px;
+}
+.card-type-badge::before {
+content:’’; width:5px; height:5px; border-radius:50%;
+background: var(–card-color, var(–gold));
+box-shadow: 0 0 6px var(–card-color, var(–gold));
+}
+
+.card-title {
+font-family:‘Cinzel’, serif; font-size:14px; font-weight:600;
+color: var(–text-bright); margin-bottom:8px; line-height:1.35;
+}
+.card-preview {
+font-size:13px; line-height:1.6; color: var(–text-dim);
+display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+margin-bottom:12px;
+}
+.card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.card-tags-row { display:flex; gap:4px; flex-wrap:wrap; }
+.card-tag-sm {
+font-family:‘Share Tech Mono’, monospace; font-size:8px;
+padding:2px 6px; border-radius:2px;
+border:1px solid var(–border); color: var(–text-dim);
+}
+.priority-badge {
+font-family:‘Share Tech Mono’, monospace; font-size:8px; letter-spacing:0.08em;
+padding:2px 7px; border-radius:2px;
+}
+.p-high { background:rgba(224,85,85,0.12); color:var(–red); border:1px solid var(–red-dim); }
+.p-med  { background:rgba(201,168,76,0.1);  color:var(–gold); border:1px solid var(–gold-dim); }
+.p-low  { background:rgba(74,201,122,0.08); color:var(–green); border:1px solid var(–green-dim); }
+
+.card-date { font-family:‘Share Tech Mono’, monospace; font-size:8px; color: var(–text-dim); opacity:0.5; margin-top:6px; }
+
+/* ── KANBAN VIEW ── */
+.kanban-board {
+display:flex; gap:16px; height:100%; overflow-x:auto; padding-bottom:16px;
+}
+.kanban-board::-webkit-scrollbar { height:4px; }
+.kanban-board::-webkit-scrollbar-thumb { background:var(–border2); border-radius:2px; }
+
+.kanban-col {
+flex-shrink:0; width:280px;
+display:flex; flex-direction:column;
+}
+
+.kanban-header {
+display:flex; align-items:center; justify-content:space-between;
+padding:10px 14px; margin-bottom:10px;
+border-radius:4px;
+font-family:‘Share Tech Mono’, monospace;
+font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+}
+
+.kanban-cards { display:flex; flex-direction:column; gap:10px; flex:1; overflow-y:auto; padding-right:4px; }
+.kanban-cards::-webkit-scrollbar { width:3px; }
+.kanban-cards::-webkit-scrollbar-thumb { background:var(–border2); }
+
+.kanban-card {
+background: var(–panel);
+border:1px solid var(–border);
+border-left:3px solid var(–kcard-color, var(–gold));
+border-radius:4px;
+padding:12px;
+cursor:pointer;
+transition: all 0.2s;
+}
+.kanban-card:hover { border-color: var(–border2); border-left-color: var(–kcard-color, var(–gold)); transform:translateX(2px); }
+.kanban-card-title { font-family:‘Cinzel’, serif; font-size:12px; font-weight:600; color:var(–text-bright); margin-bottom:5px; line-height:1.3; }
+.kanban-card-type { font-family:‘Share Tech Mono’, monospace; font-size:8px; color:var(–kcard-color, var(–gold)); margin-bottom:4px; }
+.kanban-card-preview { font-size:12px; color:var(–text-dim); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* ── REFERENCE BOARD ── */
+.ref-board {
+columns: 4; column-gap:16px;
+}
+@media (max-width:1200px) { .ref-board { columns:3; } }
+
+.ref-card {
+break-inside:avoid;
+background: var(–panel);
+border:1px solid var(–border);
+border-radius:5px;
+padding:16px;
+margin-bottom:16px;
+cursor:pointer;
+transition:all 0.2s;
+display:inline-block; width:100%;
+}
+.ref-card:hover { border-color:var(–border2); box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+
+.ref-card-type { font-family:‘Share Tech Mono’, monospace; font-size:8px; letter-spacing:0.2em; text-transform:uppercase; color:var(–card-color, var(–gold)); margin-bottom:8px; }
+.ref-card-title { font-family:‘Cinzel’, serif; font-size:13px; font-weight:600; color:var(–text-bright); margin-bottom:8px; }
+.ref-card-body { font-size:13px; line-height:1.7; color:var(–text-dim); }
+.ref-card-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:10px; }
+.ref-url { font-family:‘Share Tech Mono’, monospace; font-size:9px; color:var(–cyan); margin-top:8px; word-break:break-all; }
+
+/* ── AI PANEL VIEW ── */
+.ai-panel {
+display:flex; gap:20px; height:100%;
+}
+
+.ai-chat-area {
+flex:1; display:flex; flex-direction:column;
+background: var(–panel);
+border:1px solid var(–border);
+border-radius:6px;
+overflow:hidden;
+}
+
+.ai-chat-header {
+padding:14px 18px;
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; gap:10px;
+}
+.ai-avatar {
+width:28px; height:28px; border-radius:50%;
+background: linear-gradient(135deg, var(–gold-dim), var(–gold));
+display:flex; align-items:center; justify-content:center;
+font-size:12px; font-weight:bold; color:var(–void);
+flex-shrink:0;
+}
+.ai-title { font-family:‘Cinzel’, serif; font-size:12px; font-weight:600; color:var(–gold); letter-spacing:0.1em; }
+.ai-sub { font-family:‘Share Tech Mono’, monospace; font-size:8px; color:var(–text-dim); }
+
+.ai-messages {
+flex:1; overflow-y:auto; padding:16px;
+display:flex; flex-direction:column; gap:14px;
+}
+.ai-messages::-webkit-scrollbar { width:3px; }
+.ai-messages::-webkit-scrollbar-thumb { background:var(–border2); }
+
+.msg { display:flex; gap:10px; animation:fadeUp 0.2s ease; }
+.msg.user { flex-direction:row-reverse; }
+
+.msg-bubble {
+max-width:75%; padding:12px 16px;
+border-radius:6px; font-size:14px; line-height:1.7;
+}
+.msg.ai .msg-bubble {
+background: var(–panel2); border:1px solid var(–border);
+color: var(–text); border-radius:2px 10px 10px 10px;
+}
+.msg.user .msg-bubble {
+background: rgba(201,168,76,0.12); border:1px solid var(–gold-dim);
+color: var(–text-bright); border-radius:10px 2px 10px 10px;
+}
+.msg-avatar {
+width:26px; height:26px; border-radius:50%; flex-shrink:0;
+display:flex; align-items:center; justify-content:center;
+font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.05em;
+}
+.msg.ai .msg-avatar { background:linear-gradient(135deg, var(–gold-dim), var(–gold)); color:var(–void); }
+.msg.user .msg-avatar { background:rgba(201,168,76,0.15); color:var(–gold); border:1px solid var(–gold-dim); }
+
+.ai-input-area {
+padding:14px 16px;
+border-top:1px solid var(–border);
+display:flex; gap:10px; align-items:flex-end;
+}
+
+.ai-prompts { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; padding:0 16px 0; }
+.prompt-chip {
+font-family:‘Share Tech Mono’, monospace; font-size:9px;
+padding:4px 10px; border-radius:12px;
+border:1px solid var(–border2); color:var(–text-dim);
+cursor:pointer; background:none; transition: all 0.15s;
+}
+.prompt-chip:hover { border-color:var(–gold-dim); color:var(–gold); background:rgba(201,168,76,0.06); }
+
+.ai-textarea {
+flex:1; background: var(–deep);
+border:1px solid var(–border); border-radius:4px;
+padding:10px 14px; color:var(–text-bright);
+font-family:‘Crimson Pro’, serif; font-size:14px; line-height:1.5;
+resize:none; outline:none; min-height:44px; max-height:120px;
+transition:border-color 0.2s;
+overflow-y:auto;
+}
+.ai-textarea:focus { border-color:var(–gold-dim); }
+.ai-textarea::placeholder { color:var(–text-dim); }
+
+.btn-send {
+background:var(–gold); border:none; border-radius:4px;
+width:40px; height:40px; cursor:pointer;
+display:flex; align-items:center; justify-content:center;
+font-size:16px; transition:all 0.2s; flex-shrink:0;
+}
+.btn-send:hover { background:var(–gold-bright); }
+.btn-send:disabled { opacity:0.4; cursor:not-allowed; }
+
+.ai-sidebar {
+width:240px; flex-shrink:0;
+display:flex; flex-direction:column; gap:14px;
+}
+
+.ai-context-card {
+background:var(–panel); border:1px solid var(–border);
+border-radius:6px; padding:14px;
+}
+.ai-ctx-title {
+font-family:‘Cinzel’, serif; font-size:11px; font-weight:600;
+color:var(–gold); letter-spacing:0.1em; margin-bottom:10px;
+}
+.ctx-entry {
+display:flex; align-items:center; gap:8px;
+padding:5px 0; border-bottom:1px solid var(–border);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; color:var(–text-dim);
+cursor:pointer;
+}
+.ctx-entry:last-child { border-bottom:none; }
+.ctx-entry:hover { color:var(–text); }
+.ctx-entry input[type=checkbox] { accent-color:var(–gold); }
+.ctx-entry-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.ai-actions { display:flex; flex-direction:column; gap:6px; }
+.ai-action-btn {
+background:none; border:1px solid var(–border); border-radius:4px;
+padding:8px 12px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.08em;
+cursor:pointer; text-align:left; transition:all 0.15s;
+display:flex; align-items:center; gap:8px;
+}
+.ai-action-btn:hover { border-color:var(–gold-dim); color:var(–gold); background:rgba(201,168,76,0.05); }
+
+.typing-indicator { display:flex; gap:4px; padding:8px 12px; }
+.typing-dot {
+width:6px; height:6px; border-radius:50%; background:var(–gold-dim);
+animation:typingPulse 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typingPulse { 0%,100% { opacity:0.3; transform:scale(0.8); } 50% { opacity:1; transform:scale(1.1); } }
+
+/* ── MODAL ── */
+.overlay {
+position:fixed; inset:0; background:rgba(4,4,10,0.88);
+z-index:200; display:flex; align-items:center; justify-content:center;
+backdrop-filter:blur(6px);
+animation:fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+.modal {
+background:var(–panel); border:1px solid var(–border2);
+border-radius:6px; width:640px; max-width:96vw; max-height:92vh;
+overflow-y:auto; box-shadow:0 40px 100px rgba(0,0,0,0.8), 0 0 80px rgba(201,168,76,0.06);
+animation:slideUp 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideUp { from { transform:translateY(24px) scale(0.97); } to { transform:translateY(0) scale(1); } }
+.modal::-webkit-scrollbar { width:4px; }
+.modal::-webkit-scrollbar-thumb { background:var(–border2); }
+
+.modal-header {
+padding:22px 26px 18px;
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; justify-content:space-between;
+}
+.modal-title { font-family:‘Cinzel’, serif; font-size:14px; font-weight:600; letter-spacing:0.15em; color:var(–gold); }
+.modal-close {
+background:none; border:none; color:var(–text-dim); font-size:18px;
+cursor:pointer; line-height:1; padding:2px 6px; transition:color 0.15s;
+}
+.modal-close:hover { color:var(–text-bright); }
+
+.modal-body { padding:24px 26px; }
+.field { margin-bottom:16px; }
+.field-label {
+display:block; font-family:‘Share Tech Mono’, monospace;
+font-size:9px; letter-spacing:0.18em; text-transform:uppercase;
+color:var(–text-dim); margin-bottom:6px;
+}
+.field-input, .field-textarea, .field-select {
+width:100%; background:var(–deep);
+border:1px solid var(–border); border-radius:3px;
+padding:9px 13px; color:var(–text-bright);
+font-family:‘Crimson Pro’, serif; font-size:15px;
+outline:none; transition:border-color 0.2s;
+}
+.field-input:focus, .field-textarea:focus, .field-select:focus { border-color:var(–gold-dim); }
+.field-textarea { resize:vertical; min-height:110px; line-height:1.65; }
+.field-select { cursor:pointer; }
+.field-select option { background:var(–deep); }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.modal-footer {
+display:flex; align-items:center; gap:10px;
+padding:18px 26px 22px;
+border-top:1px solid var(–border);
+}
+.btn-del {
+background:none; border:1px solid var(–red-dim); border-radius:3px;
+padding:7px 14px; color:var(–red);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.1em;
+cursor:pointer; transition:all 0.15s;
+}
+.btn-del:hover { background:var(–red-dim); }
+.ml-auto { margin-left:auto; }
+.btn-cancel {
+background:none; border:1px solid var(–border); border-radius:3px;
+padding:7px 16px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:9px;
+cursor:pointer; transition:all 0.15s;
+}
+.btn-cancel:hover { border-color:var(–border2); color:var(–text); }
+.btn-save {
+background:var(–gold); border:none; border-radius:3px;
+padding:7px 22px; color:var(–void);
+font-family:‘Cinzel’, serif; font-size:10px; font-weight:700; letter-spacing:0.15em;
+cursor:pointer; transition:all 0.2s;
+}
+.btn-save:hover { background:var(–gold-bright); }
+
+/* ── VIEW DETAIL MODAL ── */
+.vd-type { font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.vd-type-dot { width:8px; height:8px; border-radius:50%; }
+.vd-title { font-family:‘Cinzel’, serif; font-size:22px; font-weight:600; color:var(–text-bright); margin-bottom:10px; line-height:1.3; }
+.vd-meta { font-family:‘Share Tech Mono’, monospace; font-size:9px; color:var(–text-dim); margin-bottom:18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.vd-body { font-size:15px; line-height:1.85; color:var(–text); white-space:pre-wrap; margin-bottom:18px; }
+.vd-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+.vd-tag { font-family:‘Share Tech Mono’, monospace; font-size:9px; padding:3px 8px; border-radius:2px; border:1px solid var(–border); color:var(–text-dim); }
+.vd-source { font-family:‘Share Tech Mono’, monospace; font-size:10px; color:var(–cyan); margin-bottom:14px; }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align:center; padding:80px 20px; }
+.empty-glyph { font-size:52px; opacity:0.15; margin-bottom:16px; }
+.empty-text { font-family:‘Cinzel’, serif; font-size:13px; letter-spacing:0.12em; color:var(–text-dim); }
+
+/* ── EXPORT TOAST ── */
+.toast {
+position:fixed; bottom:24px; right:24px;
+background:var(–panel); border:1px solid var(–gold-dim);
+border-radius:6px; padding:14px 18px;
+font-family:‘Share Tech Mono’, monospace; font-size:11px; color:var(–gold);
+z-index:500; animation:fadeUp 0.3s ease;
+box-shadow:0 8px 30px rgba(0,0,0,0.5);
+}
+
+/* ── IMAGE FORGE ── */
+.forge-layout {
+display:grid;
+grid-template-columns: 340px 1fr;
+gap:0; height:100%;
+}
+
+.forge-controls {
+border-right:1px solid var(–border);
+display:flex; flex-direction:column;
+overflow-y:auto; background:rgba(8,8,16,0.6);
+}
+.forge-controls::-webkit-scrollbar { width:3px; }
+.forge-controls::-webkit-scrollbar-thumb { background:var(–border2); }
+
+.forge-section {
+padding:16px 18px;
+border-bottom:1px solid var(–border);
+}
+
+.forge-section-title {
+font-family:‘Cinzel’, serif;
+font-size:10px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase;
+color:var(–gold); margin-bottom:12px;
+display:flex; align-items:center; gap:8px;
+}
+
+.forge-subject-input {
+width:100%; background:var(–deep);
+border:1px solid var(–border); border-radius:3px;
+padding:10px 13px; color:var(–text-bright);
+font-family:‘Crimson Pro’, serif; font-size:14px; line-height:1.55;
+resize:vertical; min-height:80px; outline:none;
+transition:border-color 0.2s;
+}
+.forge-subject-input:focus { border-color:var(–gold-dim); }
+.forge-subject-input::placeholder { color:var(–text-dim); }
+
+.forge-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.forge-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+
+.style-chip {
+padding:7px 8px; border-radius:3px;
+border:1px solid var(–border); background:none;
+color:var(–text-dim); cursor:pointer;
+font-family:‘Share Tech Mono’, monospace;
+font-size:9px; letter-spacing:0.05em; text-align:center;
+transition:all 0.15s; line-height:1.3;
+}
+.style-chip:hover { border-color:var(–gold-dim); color:var(–gold); }
+.style-chip.selected { border-color:var(–gold); color:var(–gold); background:rgba(201,168,76,0.1); }
+
+.aspect-chip {
+padding:6px 4px; border-radius:3px;
+border:1px solid var(–border); background:none;
+color:var(–text-dim); cursor:pointer;
+font-family:‘Share Tech Mono’, monospace;
+font-size:8px; letter-spacing:0.04em; text-align:center;
+transition:all 0.15s;
+}
+.aspect-chip:hover { border-color:var(–gold-dim); color:var(–gold); }
+.aspect-chip.selected { border-color:var(–gold); color:var(–gold); background:rgba(201,168,76,0.08); }
+
+.forge-prompt-preview {
+background:rgba(201,168,76,0.04);
+border:1px solid var(–gold-dim);
+border-radius:3px;
+padding:10px 12px;
+font-family:‘Share Tech Mono’, monospace;
+font-size:9px; line-height:1.6;
+color:var(–gold); letter-spacing:0.02em;
+min-height:54px; word-break:break-word;
+}
+
+.btn-forge {
+width:100%; background: linear-gradient(135deg, #8a5c1e, var(–gold), #8a5c1e);
+background-size:200% 100%;
+border:none; border-radius:4px;
+padding:12px; color:var(–void);
+font-family:‘Cinzel’, serif; font-size:12px; font-weight:700; letter-spacing:0.2em;
+cursor:pointer; transition:all 0.3s;
+position:relative; overflow:hidden;
+}
+.btn-forge:hover { background-position:100% 0; box-shadow:0 0 30px rgba(201,168,76,0.4); }
+.btn-forge:disabled { opacity:0.4; cursor:not-allowed; }
+.btn-forge-spin { display:inline-block; animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.quick-prompt-btn {
+width:100%; background:none;
+border:1px solid var(–border); border-radius:3px;
+padding:7px 10px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.04em;
+text-align:left; cursor:pointer; transition:all 0.15s;
+display:flex; align-items:center; gap:7px;
+margin-bottom:4px;
+}
+.quick-prompt-btn:hover { border-color:var(–gold-dim); color:var(–gold); background:rgba(201,168,76,0.04); }
+
+/* Gallery */
+.forge-gallery-area {
+display:flex; flex-direction:column; overflow:hidden;
+}
+
+.forge-gallery-toolbar {
+padding:12px 18px;
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; gap:10px; flex-shrink:0;
+background:rgba(12,12,24,0.8);
+}
+.forge-gallery-title {
+font-family:‘Cinzel’, serif; font-size:11px; font-weight:600;
+letter-spacing:0.15em; color:var(–text-dim);
+}
+.gallery-filter {
+background:var(–deep); border:1px solid var(–border); border-radius:3px;
+padding:5px 10px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:10px; outline:none; cursor:pointer;
+}
+.gallery-filter option { background:var(–deep); }
+.btn-clear-gallery {
+margin-left:auto; background:none; border:1px solid var(–border); border-radius:3px;
+padding:5px 12px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; cursor:pointer;
+transition:all 0.15s;
+}
+.btn-clear-gallery:hover { border-color:var(–red-dim); color:var(–red); }
+
+.forge-gallery {
+flex:1; overflow-y:auto; padding:18px;
+}
+.forge-gallery::-webkit-scrollbar { width:4px; }
+.forge-gallery::-webkit-scrollbar-thumb { background:var(–border2); }
+
+.gallery-grid {
+columns:3; column-gap:14px;
+}
+@media (max-width:1400px) { .gallery-grid { columns:2; } }
+
+.gallery-item {
+break-inside:avoid; margin-bottom:14px;
+border:1px solid var(–border); border-radius:5px;
+overflow:hidden; cursor:pointer;
+transition:all 0.2s; background:var(–panel);
+display:inline-block; width:100%;
+animation:fadeUp 0.4s ease both;
+}
+.gallery-item:hover { border-color:var(–border2); transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+
+.gallery-img {
+width:100%; display:block;
+background:linear-gradient(135deg, var(–panel2), var(–deep));
+aspect-ratio:auto;
+}
+.gallery-img-meta {
+padding:10px 12px;
+}
+.gallery-img-subject {
+font-family:‘Cinzel’, serif; font-size:11px; font-weight:600;
+color:var(–text-bright); margin-bottom:4px; line-height:1.3;
+}
+.gallery-img-style {
+font-family:‘Share Tech Mono’, monospace; font-size:8px;
+color:var(–gold-dim); letter-spacing:0.1em; text-transform:uppercase;
+}
+.gallery-img-actions {
+display:flex; gap:6px; padding:8px 12px 10px;
+border-top:1px solid var(–border);
+}
+.img-action-btn {
+background:none; border:1px solid var(–border); border-radius:3px;
+padding:4px 10px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:8px; cursor:pointer;
+transition:all 0.15s;
+}
+.img-action-btn:hover { border-color:var(–gold-dim); color:var(–gold); }
+.img-action-btn.save { border-color:var(–gold-dim); color:var(–gold); }
+.img-action-btn.save:hover { background:rgba(201,168,76,0.1); }
+
+/* Generation loading skeleton */
+.gen-skeleton {
+break-inside:avoid; margin-bottom:14px;
+border:1px solid var(–gold-dim); border-radius:5px;
+overflow:hidden; background:var(–panel);
+display:inline-block; width:100%;
+animation:skeletonPulse 1.5s ease-in-out infinite;
+}
+@keyframes skeletonPulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+.gen-skeleton-img {
+width:100%; padding-bottom:70%;
+background:linear-gradient(135deg, rgba(201,168,76,0.06), rgba(201,168,76,0.02));
+display:flex; align-items:center; justify-content:center;
+position:relative;
+}
+.gen-skeleton-inner {
+position:absolute; inset:0;
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+gap:10px;
+}
+.gen-spinner {
+width:32px; height:32px; border-radius:50%;
+border:2px solid var(–gold-dim);
+border-top-color:var(–gold);
+animation:spin 0.8s linear infinite;
+}
+.gen-label {
+font-family:‘Share Tech Mono’, monospace;
+font-size:9px; letter-spacing:0.15em; color:var(–gold-dim);
+}
+
+/* Image lightbox */
+.lightbox {
+position:fixed; inset:0; background:rgba(4,4,10,0.95);
+z-index:300; display:flex; align-items:center; justify-content:center;
+animation:fadeIn 0.2s ease; cursor:pointer;
+}
+.lightbox-img {
+max-width:90vw; max-height:90vh; border-radius:4px;
+box-shadow:0 40px 100px rgba(0,0,0,0.9);
+}
+.lightbox-close {
+position:absolute; top:20px; right:24px;
+background:none; border:1px solid var(–border2); border-radius:3px;
+color:var(–text-dim); font-size:20px; cursor:pointer; padding:4px 10px;
+transition:all 0.15s;
+}
+.lightbox-close:hover { color:var(–text-bright); }
+
+/* Empty gallery */
+.forge-empty {
+text-align:center; padding:60px 20px;
+display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.forge-empty-glyph {
+font-size:48px; opacity:0.12;
+filter:grayscale(1);
+}
+.forge-empty-text { font-family:‘Cinzel’, serif; font-size:13px; letter-spacing:0.12em; color:var(–text-dim); }
+.forge-empty-sub { font-family:‘Share Tech Mono’, monospace; font-size:10px; color:var(–text-dim); opacity:0.5; max-width:260px; text-align:center; line-height:1.6; }
+
+/* section heading */
+.section-heading {
+font-family:‘Cinzel’, serif; font-size:10px; font-weight:600;
+letter-spacing:0.25em; color:var(–text-dim); text-transform:uppercase;
+margin-bottom:18px; display:flex; align-items:center; gap:12px;
+}
+.section-heading::after { content:’’; flex:1; height:1px; background:var(–border); }
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-nav {
+display:none;
+position:fixed; bottom:0; left:0; right:0;
+height:60px;
+background: var(–panel);
+border-top:1px solid var(–border);
+z-index:100;
+padding: 0 4px;
+padding-bottom: env(safe-area-inset-bottom);
+}
+.mobile-nav-inner {
+display:flex; align-items:center; justify-content:space-around;
+height:60px;
+}
+.mob-tab {
+display:flex; flex-direction:column; align-items:center; justify-content:center;
+gap:3px; flex:1; height:100%;
+background:none; border:none; cursor:pointer;
+color:var(–text-dim); transition:color 0.15s;
+-webkit-tap-highlight-color:transparent;
+min-width:0;
+}
+.mob-tab.active { color:var(–gold); }
+.mob-tab-icon { font-size:18px; line-height:1; }
+.mob-tab-label {
+font-family:‘Share Tech Mono’, monospace;
+font-size:7px; letter-spacing:0.08em; text-transform:uppercase;
+white-space:nowrap;
+}
+
+/* ── MOBILE SIDEBAR DRAWER ── */
+.sidebar-overlay {
+display:none;
+position:fixed; inset:0; background:rgba(4,4,10,0.7);
+z-index:80; backdrop-filter:blur(4px);
+}
+.sidebar-overlay.open { display:block; }
+
+/* ── DATA TOOLBAR (export/import) ── */
+.data-toolbar {
+display:flex; align-items:center; gap:8px;
+padding:10px 16px;
+border-top:1px solid var(–border);
+margin-top:auto;
+}
+.data-btn {
+flex:1; background:none; border:1px solid var(–border); border-radius:3px;
+padding:8px 6px; color:var(–text-dim);
+font-family:‘Share Tech Mono’, monospace; font-size:9px; letter-spacing:0.06em;
+cursor:pointer; text-align:center; transition:all 0.15s;
+}
+.data-btn:hover { border-color:var(–gold-dim); color:var(–gold); }
+.data-btn.export { border-color:var(–gold-dim); color:var(–gold); }
+.data-btn.export:hover { background:rgba(201,168,76,0.1); }
+
+/* ── MOBILE HEADER ── */
+.mob-header-left { display:none; }
+.mob-menu-btn {
+background:none; border:none; color:var(–gold); font-size:20px;
+cursor:pointer; padding:8px; -webkit-tap-highlight-color:transparent;
+}
+
+/* ── RESPONSIVE BREAKPOINT ── */
+@media (max-width: 768px) {
+/* Body needs bottom padding for nav */
+body { overflow:hidden; }
+
+/* Header collapses */
+header { padding:0 14px; height:52px; }
+.header-center { display:none; }
+.logo-sep, .logo-sub { display:none; }
+.logo-name { font-size:17px; letter-spacing:0.25em; }
+.mob-header-left { display:flex; align-items:center; gap:10px; }
+.stat-pill { display:none; }
+.header-right .btn-primary { padding:6px 14px; font-size:9px; }
+
+/* Sidebar becomes a drawer */
+.sidebar {
+position:fixed; left:-220px; top:0; bottom:0;
+width:220px; z-index:90;
+transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);
+height:100vh;
+}
+.sidebar.open { transform:translateX(220px); }
+
+/* Remove sidebar from layout flow */
+.workspace { display:block; position:relative; }
+
+/* Content takes full width */
+.content { width:100%; }
+
+/* Toolbar */
+.toolbar { padding:10px 14px; gap:8px; }
+.search-wrap { max-width:none; flex:1; }
+.filter-select { display:none; }
+.view-toggles { display:none !important; }
+.toolbar .btn-cancel { font-size:9px; padding:6px 10px; }
+
+/* View panels get bottom padding for nav */
+.view-panel { padding:16px; padding-bottom:80px; }
+.view-panel#view-forge { padding:0; }
+.view-panel#view-ai { padding:12px; padding-bottom:80px; }
+
+/* Cards */
+.cards-grid { grid-template-columns:1fr; gap:12px; }
+
+/* Kanban scrolls horizontally */
+.kanban-board { padding-bottom:80px; }
+
+/* Reference board */
+.ref-board { columns:1 !important; }
+
+/* AI panel stacks */
+.ai-panel { flex-direction:column; gap:12px; }
+.ai-sidebar { width:100%; flex-direction:row; gap:10px; flex-shrink:0; overflow-x:auto; }
+.ai-context-card { flex-shrink:0; width:220px; }
+.ai-sidebar::-webkit-scrollbar { height:3px; }
+.ai-sidebar::-webkit-scrollbar-thumb { background:var(–border2); }
+.ai-chat-area { min-height:0; flex:1; }
+
+/* Image forge stacks */
+.forge-layout { grid-template-columns:1fr; grid-template-rows:auto 1fr; overflow-y:auto; height:calc(100vh - 112px); }
+.forge-controls { border-right:none; border-bottom:1px solid var(–border); max-height:55vh; }
+.forge-gallery-area { min-height:280px; }
+.gallery-grid { columns:2 !important; }
+
+/* Modals go full screen */
+.overlay { align-items:flex-end; padding:0; }
+.modal {
+width:100%; max-width:100%; max-height:92vh;
+border-radius:16px 16px 0 0;
+border-bottom:none;
+animation:slideUpMobile 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideUpMobile {
+from { transform:translateY(100%); }
+to { transform:translateY(0); }
+}
+
+/* Show mobile nav */
+.mobile-nav { display:block; }
+
+/* Toast at top on mobile */
+.toast { bottom:auto; top:16px; right:16px; left:16px; text-align:center; }
+
+/* Bigger tap targets */
+.sb-btn { padding:11px 16px; }
+.card { padding:16px; }
+.field-input, .field-textarea, .field-select { font-size:16px; } /* prevent zoom */
+.forge-subject-input { font-size:16px; }
+.ai-textarea { font-size:16px; }
+.search-input { font-size:16px; }
+
+/* Prompt chips wrap nicely */
+.ai-prompts { padding:0 12px; }
+.prompt-chip { font-size:10px; padding:5px 12px; }
+}
+
+@media (max-width: 768px) {
+#desktop-logo { display:none !important; }
+}
+
+@media (max-width: 400px) {
+.gallery-grid { columns:1 !important; }
+.forge-grid-3 { grid-template-columns:1fr 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<header>
+  <div class="mob-header-left">
+    <button class="mob-menu-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+    <div class="logo">
+      <span class="logo-name">CONCORDIA</span>
+      <span class="logo-sep">◆</span>
+      <span class="logo-sub">Design Vault</span>
+    </div>
+  </div>
+  <div class="logo" style="display:flex" id="desktop-logo">
+    <span class="logo-name">CONCORDIA</span>
+    <span class="logo-sep">◆</span>
+    <span class="logo-sub">Design Vault</span>
+  </div>
+
+  <div class="header-center">
+    <button class="nav-tab active" data-view="vault" onclick="switchView('vault',this)">
+      <span class="tab-icon">◈</span> VAULT
+    </button>
+    <button class="nav-tab" data-view="kanban" onclick="switchView('kanban',this)">
+      <span class="tab-icon">⊞</span> KANBAN
+    </button>
+    <button class="nav-tab" data-view="board" onclick="switchView('board',this)">
+      <span class="tab-icon">⊟</span> REFERENCE BOARD
+    </button>
+    <button class="nav-tab" data-view="ai" onclick="switchView('ai',this)">
+      <span class="tab-icon">✦</span> AI ORACLE
+    </button>
+    <button class="nav-tab" data-view="forge" onclick="switchView('forge',this)">
+      <span class="tab-icon">🎨</span> IMAGE FORGE
+    </button>
+  </div>
+
+  <div class="header-right">
+    <div class="stat-pill"><span class="num" id="stat-total">0</span>&nbsp;entries</div>
+    <button class="btn-primary" onclick="openNew()">+ NEW ENTRY</button>
+  </div>
+</header>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- WORKSPACE -->
+
+<div class="workspace">
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Category</div>
+      <button class="sb-btn active" data-cat="all" onclick="setCat('all',this)">
+        <span class="sb-dot" style="background:var(--gold)"></span>All
+        <span class="sb-count" id="cnt-all">0</span>
+      </button>
+      <button class="sb-btn" data-cat="idea" onclick="setCat('idea',this)">
+        <span class="sb-dot" style="background:var(--gold)"></span>Ideas
+        <span class="sb-count" id="cnt-idea">0</span>
+      </button>
+      <button class="sb-btn" data-cat="mechanic" onclick="setCat('mechanic',this)">
+        <span class="sb-dot" style="background:var(--red)"></span>Mechanics
+        <span class="sb-count" id="cnt-mechanic">0</span>
+      </button>
+      <button class="sb-btn" data-cat="character" onclick="setCat('character',this)">
+        <span class="sb-dot" style="background:var(--purple)"></span>Characters
+        <span class="sb-count" id="cnt-character">0</span>
+      </button>
+      <button class="sb-btn" data-cat="lore" onclick="setCat('lore',this)">
+        <span class="sb-dot" style="background:var(--orange)"></span>Lore
+        <span class="sb-count" id="cnt-lore">0</span>
+      </button>
+      <button class="sb-btn" data-cat="visual" onclick="setCat('visual',this)">
+        <span class="sb-dot" style="background:var(--blue)"></span>Visual
+        <span class="sb-count" id="cnt-visual">0</span>
+      </button>
+      <button class="sb-btn" data-cat="reference" onclick="setCat('reference',this)">
+        <span class="sb-dot" style="background:var(--cyan)"></span>References
+        <span class="sb-count" id="cnt-reference">0</span>
+      </button>
+    </div>
+
+```
+<div class="sb-divider"></div>
+
+<div class="sb-section">
+  <div class="sb-label">Priority</div>
+  <button class="sb-btn" data-prio="high" onclick="setPrio('high',this)">
+    <span class="sb-dot" style="background:var(--red)"></span>High
+  </button>
+  <button class="sb-btn" data-prio="med" onclick="setPrio('med',this)">
+    <span class="sb-dot" style="background:var(--gold)"></span>Medium
+  </button>
+  <button class="sb-btn" data-prio="low" onclick="setPrio('low',this)">
+    <span class="sb-dot" style="background:var(--green)"></span>Low
+  </button>
+</div>
+
+<div class="sb-divider"></div>
+
+<div class="tag-section">
+  <div class="tag-section-label">Tags</div>
+  <div class="tag-cloud" id="tag-cloud"></div>
+</div>
+
+<!-- Export / Import -->
+<div style="padding:12px 16px 16px; margin-top:auto; border-top:1px solid var(--border);">
+  <div style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;">Data</div>
+  <div class="data-toolbar" style="padding:0;border:none;margin:0;gap:6px">
+    <button class="data-btn export" onclick="exportJSON()" title="Download all entries as JSON backup">⬇ Export</button>
+    <button class="data-btn" onclick="document.getElementById('import-file').click()" title="Import entries from JSON file">⬆ Import</button>
+  </div>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+  <div style="font-family:'Share Tech Mono',monospace;font-size:7.5px;color:var(--text-dim);opacity:0.6;margin-top:8px;line-height:1.6;text-align:center">
+    Export before switching devices.<br>Import to restore your vault.
+  </div>
+</div>
+```
+
+  </aside>
+
+  <!-- CONTENT -->
+
+  <div class="content">
+
+```
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search-input" id="search-input" placeholder="Search entries…" oninput="render()">
+  </div>
+  <select class="filter-select" onchange="render()">
+    <option value="date-desc">Newest First</option>
+    <option value="date-asc">Oldest First</option>
+    <option value="priority">Priority</option>
+    <option value="alpha">A → Z</option>
+  </select>
+  <div class="view-toggles" id="view-toggles" style="display:none">
+    <button class="view-toggle active" onclick="setSubView('grid',this)" title="Grid">⊞</button>
+    <button class="view-toggle" onclick="setSubView('list',this)" title="List">☰</button>
+  </div>
+  <button style="margin-left:auto" class="btn-cancel" onclick="exportPDF()">⬇ Export PDF</button>
+</div>
+
+<!-- VAULT VIEW -->
+<div class="view-panel active" id="view-vault">
+  <div class="section-heading" id="section-label">All Entries</div>
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+
+<!-- KANBAN VIEW -->
+<div class="view-panel" id="view-kanban">
+  <div class="kanban-board" id="kanban-board"></div>
+</div>
+
+<!-- REFERENCE BOARD -->
+<div class="view-panel" id="view-board">
+  <div class="section-heading">Reference Board</div>
+  <div class="ref-board" id="ref-board"></div>
+</div>
+
+<!-- AI ORACLE VIEW -->
+<div class="view-panel" id="view-ai" style="padding:16px; display:none;">
+  <div class="ai-panel">
+    <!-- Chat -->
+    <div class="ai-chat-area">
+      <div class="ai-chat-header">
+        <div class="ai-avatar">AI</div>
+        <div>
+          <div class="ai-title">ORACLE — AI Co-Creator</div>
+          <div class="ai-sub">Powered by Claude · Concordia-aware</div>
+        </div>
+      </div>
+      <div class="ai-messages" id="ai-messages">
+        <div class="msg ai">
+          <div class="msg-avatar">AI</div>
+          <div class="msg-bubble">
+            Welcome to the Concordia Oracle. I have full context on your vault entries. Ask me to brainstorm mechanics, develop character arcs, write lore, expand ideas, find connections between entries, or anything else for the game. What shall we create?
+          </div>
+        </div>
+      </div>
+      <div class="ai-prompts" id="ai-prompts">
+        <button class="prompt-chip" onclick="quickPrompt('Brainstorm 3 new mechanic ideas that complement Sentinel Flow')">Brainstorm mechanics</button>
+        <button class="prompt-chip" onclick="quickPrompt('Develop Ryder\'s character arc across the vertical slice demo')">Ryder arc</button>
+        <button class="prompt-chip" onclick="quickPrompt('Write lore for the world of Concordia — its history and factions')">Write lore</button>
+        <button class="prompt-chip" onclick="quickPrompt('What connections exist between my current vault entries?')">Find connections</button>
+        <button class="prompt-chip" onclick="quickPrompt('Suggest visual aesthetics and color palette for Concordia')">Visual direction</button>
+        <button class="prompt-chip" onclick="quickPrompt('Design a new boss fight for the vertical slice')">Boss design</button>
+      </div>
+      <div class="ai-input-area">
+        <textarea class="ai-textarea" id="ai-input" placeholder="Ask Oracle anything about Concordia…" rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI();}"
+          oninput="autoResize(this)"></textarea>
+        <button class="btn-send" id="btn-send" onclick="sendAI()">➤</button>
+      </div>
+    </div>
+
+    <!-- AI Sidebar -->
+    <div class="ai-sidebar">
+      <div class="ai-context-card">
+        <div class="ai-ctx-title">Context Entries</div>
+        <div id="ai-context-list" style="max-height:280px;overflow-y:auto;"></div>
+      </div>
+      <div class="ai-context-card">
+        <div class="ai-ctx-title">Quick Actions</div>
+        <div class="ai-actions">
+          <button class="ai-action-btn" onclick="quickPrompt('Summarize all my current Concordia vault entries into a design document overview')">
+            📋 Summarize vault
+          </button>
+          <button class="ai-action-btn" onclick="quickPrompt('What are the gaps or missing pieces in the current Concordia design?')">
+            🔍 Find gaps
+          </button>
+          <button class="ai-action-btn" onclick="quickPrompt('Generate 5 new entry ideas I should add to the vault based on what\'s already there')">
+            ✦ Suggest new entries
+          </button>
+          <button class="ai-action-btn" onclick="quickPrompt('Write a one-page pitch for Concordia based on the vault')">
+            📄 Write pitch doc
+          </button>
+          <button class="ai-action-btn" onclick="quickPrompt('Design the opening 60 seconds of gameplay for Concordia')">
+            🎮 Design opening
+          </button>
+          <button class="ai-action-btn" onclick="saveAIResponse()">
+            💾 Save last response
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE FORGE VIEW -->
+<div class="view-panel" id="view-forge" style="padding:0; display:none; overflow:hidden;">
+  <div class="forge-layout">
+
+    <!-- LEFT: Controls -->
+    <div class="forge-controls">
+
+      <!-- Subject -->
+      <div class="forge-section">
+        <div class="forge-section-title">⚡ What to Generate</div>
+        <textarea class="forge-subject-input" id="forge-subject"
+          placeholder="Describe what you want: Ryder in armor, Black General boss fight, Concordia hub world, Auren guardian spirit…"></textarea>
+      </div>
+
+      <!-- Quick subjects -->
+      <div class="forge-section">
+        <div class="forge-section-title">⚡ Quick Subjects</div>
+        <button class="quick-prompt-btn" onclick="setSubject('Ryder, male protagonist Sentinel warrior, glowing resonance aura, fractured golden armor, dramatic hero pose')">👤 Ryder — Hero Shot</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Black General, massive armored antagonist, multi-phase boss, dark radiant core glowing through cracked armor')">💀 Black General — Boss</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Auren guardian spirit entity, spectral elemental companion floating beside warrior, ethereal glow')">✨ Auren — Guardian Spirit</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Tizao, female warrior with unique combat style, contrasting design to Arielle, strong presence')">⚔ Tizao — Character</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Concordia hub world environment, cinematic action RPG setting, dramatic architecture, golden light')">🌆 Hub World Environment</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Sentinel Flow combat sequence, stylish action combat, motion blur, neon energy trails, dynamic pose')">⚡ Sentinel Flow Combat</button>
+        <button class="quick-prompt-btn" onclick="setSubject('Legacy Resonance activation, golden fracture lines spreading across dark armor, energy explosion, epic moment')">🔱 Legacy Resonance</button>
+      </div>
+
+      <!-- Style -->
+      <div class="forge-section">
+        <div class="forge-section-title">🎨 Art Style</div>
+        <div class="forge-grid-2" id="style-chips">
+          <button class="style-chip selected" data-style="Cinematic anime concept art" onclick="selectStyle(this)">Cinematic Anime</button>
+          <button class="style-chip" data-style="Dark fantasy digital painting" onclick="selectStyle(this)">Dark Fantasy</button>
+          <button class="style-chip" data-style="Action RPG character concept art" onclick="selectStyle(this)">RPG Concept Art</button>
+          <button class="style-chip" data-style="Cel-shaded anime game art style" onclick="selectStyle(this)">Cel-Shaded</button>
+          <button class="style-chip" data-style="Hyperrealistic cinematic render" onclick="selectStyle(this)">Hyperrealistic</button>
+          <button class="style-chip" data-style="Dramatic ink illustration with bold lines" onclick="selectStyle(this)">Ink Illustration</button>
+          <button class="style-chip" data-style="Glitch art cyberpunk neon aesthetic" onclick="selectStyle(this)">Cyberpunk Neon</button>
+          <button class="style-chip" data-style="Solo Leveling manhwa art style" onclick="selectStyle(this)">Solo Leveling</button>
+        </div>
+      </div>
+
+      <!-- Mood -->
+      <div class="forge-section">
+        <div class="forge-section-title">🌑 Mood & Lighting</div>
+        <div class="forge-grid-3" id="mood-chips">
+          <button class="style-chip selected" data-mood="dramatic chiaroscuro lighting" onclick="selectMood(this)">Dramatic</button>
+          <button class="style-chip" data-mood="epic golden hour backlight" onclick="selectMood(this)">Epic Golden</button>
+          <button class="style-chip" data-mood="dark atmospheric moody" onclick="selectMood(this)">Dark Moody</button>
+          <button class="style-chip" data-mood="neon glow rim lighting" onclick="selectMood(this)">Neon Rim</button>
+          <button class="style-chip" data-mood="ethereal mystical ambient light" onclick="selectMood(this)">Ethereal</button>
+          <button class="style-chip" data-mood="explosive action energy burst" onclick="selectMood(this)">Action Burst</button>
+        </div>
+      </div>
+
+      <!-- Aspect ratio -->
+      <div class="forge-section">
+        <div class="forge-section-title">📐 Aspect Ratio</div>
+        <div class="forge-grid-3" id="aspect-chips">
+          <button class="aspect-chip" data-aspect="1:1" onclick="selectAspect(this)">1:1<br><span style="font-size:7px;opacity:0.5">Square</span></button>
+          <button class="aspect-chip selected" data-aspect="16:9" onclick="selectAspect(this)">16:9<br><span style="font-size:7px;opacity:0.5">Landscape</span></button>
+          <button class="aspect-chip" data-aspect="9:16" onclick="selectAspect(this)">9:16<br><span style="font-size:7px;opacity:0.5">Portrait</span></button>
+          <button class="aspect-chip" data-aspect="4:3" onclick="selectAspect(this)">4:3<br><span style="font-size:7px;opacity:0.5">Standard</span></button>
+          <button class="aspect-chip" data-aspect="3:4" onclick="selectAspect(this)">3:4<br><span style="font-size:7px;opacity:0.5">Tall</span></button>
+          <button class="aspect-chip" data-aspect="21:9" onclick="selectAspect(this)">21:9<br><span style="font-size:7px;opacity:0.5">Wide</span></button>
+        </div>
+      </div>
+
+      <!-- Enhance with AI toggle -->
+      <div class="forge-section">
+        <div class="forge-section-title">✦ AI Prompt Enhancer</div>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px">
+          <input type="checkbox" id="ai-enhance" checked style="accent-color:var(--gold);width:14px;height:14px">
+          <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text)">Enhance prompt with Oracle</span>
+        </label>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);line-height:1.6">
+          When enabled, Oracle rewrites your prompt into a rich, detailed image description optimized for Concordia's visual style before generating.
+        </div>
+      </div>
+
+      <!-- Prompt preview -->
+      <div class="forge-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="forge-section-title" style="margin-bottom:0">📋 Prompt Preview</div>
+          <button style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);background:none;border:none;cursor:pointer" onclick="copyPrompt()">copy</button>
+        </div>
+        <div class="forge-prompt-preview" id="forge-prompt-preview">Select subject and style to preview prompt…</div>
+      </div>
+
+      <!-- Generate button -->
+      <div class="forge-section" style="border-bottom:none">
+        <button class="btn-forge" id="btn-forge" onclick="generateImage()">
+          ✦ FORGE IMAGE
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Gallery -->
+    <div class="forge-gallery-area">
+      <div class="forge-gallery-toolbar">
+        <div class="forge-gallery-title">IMAGE GALLERY</div>
+        <select class="gallery-filter" id="gallery-filter" onchange="renderGallery()">
+          <option value="all">All Images</option>
+          <option value="saved">Saved to Vault</option>
+          <option value="session">This Session</option>
+        </select>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim)" id="gallery-count">0 images</span>
+        <button class="btn-clear-gallery" onclick="clearGallery()">Clear Gallery</button>
+      </div>
+      <div class="forge-gallery">
+        <div class="gallery-grid" id="gallery-grid">
+          <div class="forge-empty" style="grid-column:1/-1;column-span:all">
+            <div class="forge-empty-glyph">🎨</div>
+            <div class="forge-empty-text">Gallery Empty</div>
+            <div class="forge-empty-sub">Set your subject and style, then hit Forge Image to generate concept art for Concordia.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+<div class="overlay" id="edit-overlay" style="display:none" onclick="overlayClose(event,'edit-overlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="edit-modal-title">NEW ENTRY</div>
+      <button class="modal-close" onclick="closeOverlay('edit-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="field">
+        <label class="field-label">Title *</label>
+        <input class="field-input" id="edit-title" placeholder="Entry title…">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Category</label>
+          <select class="field-select" id="edit-type">
+            <option value="idea">💡 Idea</option>
+            <option value="mechanic">⚔ Mechanic</option>
+            <option value="character">👤 Character</option>
+            <option value="lore">📖 Lore</option>
+            <option value="visual">🎨 Visual</option>
+            <option value="reference">🔗 Reference</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Priority</label>
+          <select class="field-select" id="edit-priority">
+            <option value="high">🔴 High</option>
+            <option value="med" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Status</label>
+          <select class="field-select" id="edit-status">
+            <option value="backlog">Backlog</option>
+            <option value="active">Active</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Source / URL</label>
+          <input class="field-input" id="edit-source" placeholder="https://… or game name">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Notes / Description</label>
+        <textarea class="field-textarea" id="edit-body" placeholder="Describe the idea, mechanic, character, reference…"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">Tags (comma-separated)</label>
+        <input class="field-input" id="edit-tags" placeholder="Sentinel Flow, Ryder, boss, combat…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-del" id="btn-del" style="display:none" onclick="deleteEntry()">Delete</button>
+      <span class="ml-auto"></span>
+      <button class="btn-cancel" onclick="closeOverlay('edit-overlay')">Cancel</button>
+      <button class="btn-save" onclick="saveEntry()">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW DETAIL MODAL -->
+
+<div class="overlay" id="view-overlay" style="display:none" onclick="overlayClose(event,'view-overlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">ENTRY DETAIL</div>
+      <button class="modal-close" onclick="closeOverlay('view-overlay')">✕</button>
+    </div>
+    <div class="modal-body" id="view-detail-body"></div>
+    <div class="modal-footer" id="view-detail-footer"></div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mob-tab active" data-view="vault" onclick="switchView('vault',this)">
+      <span class="mob-tab-icon">◈</span>
+      <span class="mob-tab-label">Vault</span>
+    </button>
+    <button class="mob-tab" data-view="kanban" onclick="switchView('kanban',this)">
+      <span class="mob-tab-icon">⊞</span>
+      <span class="mob-tab-label">Kanban</span>
+    </button>
+    <button class="mob-tab" data-view="ai" onclick="switchView('ai',this)">
+      <span class="mob-tab-icon">✦</span>
+      <span class="mob-tab-label">Oracle</span>
+    </button>
+    <button class="mob-tab" data-view="forge" onclick="switchView('forge',this)">
+      <span class="mob-tab-icon">🎨</span>
+      <span class="mob-tab-label">Forge</span>
+    </button>
+    <button class="mob-tab" onclick="openNew()">
+      <span class="mob-tab-icon" style="color:var(--gold)">＋</span>
+      <span class="mob-tab-label">New</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+// ────────────────────────────────────────────────────────────────
+// CONSTANTS
+// ────────────────────────────────────────────────────────────────
+const TYPE_CFG = {
+  idea:      { color:'#c9a84c', label:'IDEA' },
+  mechanic:  { color:'#e05555', label:'MECHANIC' },
+  character: { color:'#9b6df0', label:'CHARACTER' },
+  lore:      { color:'#e8844a', label:'LORE' },
+  visual:    { color:'#4a88e8', label:'VISUAL' },
+  reference: { color:'#4ac9c9', label:'REFERENCE' },
+};
+
+const PRIO_ORDER = { high:0, med:1, low:2 };
+
+const STATUS_LABELS = { backlog:'BACKLOG', active:'ACTIVE', done:'DONE' };
+const STATUS_COLORS = {
+  backlog:'rgba(88,88,120,0.25)',
+  active:'rgba(201,168,76,0.15)',
+  done:'rgba(74,201,122,0.12)'
+};
+const STATUS_TEXT = { backlog:'#585878', active:'#c9a84c', done:'#4ac9a8' };
+
+// ────────────────────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────────────────────
+let entries = [];
+let activeCat = 'all';
+let activePrio = null;
+let activeTag = null;
+let currentView = 'vault';
+let aiHistory = [];
+let lastAIResponse = '';
+
+// ────────────────────────────────────────────────────────────────
+// SEED DATA
+// ────────────────────────────────────────────────────────────────
+const SEED = [
+  { id:'s1', type:'mechanic', title:'Sentinel Flow Combat System', status:'active',
+    body:'Core combat framework. Rhythm-based action system where attacks build a "Flow" meter — high flow unlocks stylish extensions, parries, and aerial combos. Inspired by DMC style ranking but with RPG depth. Flow decays during downtime, rewarding aggressive sustained play.',
+    tags:['Sentinel Flow','combat','core system','vertical slice'], priority:'high', source:'', date: Date.now()-86400000*7 },
+  { id:'s2', type:'character', title:'Ryder — Protagonist Arc', status:'active',
+    body:'Main character. A Sentinel awakened to Legacy Resonance. Starts with controlled, technical style — evolves into overwhelming power. Key relationships: Arielle & Tizao (love interests), Paxton (best friend, male). Transformation aesthetic: armor shards, resonance aura, eye glow.',
+    tags:['Ryder','character','protagonist','Legacy Resonance','transformation'], priority:'high', source:'', date: Date.now()-86400000*6 },
+  { id:'s3', type:'mechanic', title:'Auren — Guardian System', status:'active',
+    body:'Spectral guardian entities bound to each Sentinel. Function as combat assists, passive buffs, and narrative companions. Auren upgraded via Legacy Resonance points. Each has elemental attunement and unique personality affecting dialogue.',
+    tags:['Auren','guardian','mechanic','companion','elemental'], priority:'high', source:'', date: Date.now()-86400000*5 },
+  { id:'s4', type:'mechanic', title:'Legacy Resonance', status:'active',
+    body:'Core progression mechanic. Inherited power that resonates with past Sentinels. Unlocks new abilities, transformations, and lore fragments. High resonance moments trigger visual spectacle — golden fracture lines, environment shifts. Gate for Ryder's transformations.',
+    tags:['Legacy Resonance','mechanic','progression','transformation'], priority:'high', source:'', date: Date.now()-86400000*4 },
+  { id:'s5', type:'character', title:'Black General — Boss Design', status:'active',
+    body:'Major antagonist for vertical slice. Heavily armored, deliberate movement. Multi-phase fight: Phase 1 controlled aggression, Phase 2 armor breaks revealing radiant core, Phase 3 berserker mode. Weak point system tied to Flow counter-attacks.',
+    tags:['Black General','boss','enemy','vertical slice','phases'], priority:'med', source:'', date: Date.now()-86400000*3 },
+  { id:'s6', type:'lore', title:'Vertical Slice — Demo Structure', status:'active',
+    body:'Target: 30–45 min standalone demo. Structure: Intro combat tutorial → open hub area → boss gauntlet (Black General) → Legacy Resonance awakening cutscene → credits. Must showcase Sentinel Flow, Auren system, and one transformation.',
+    tags:['vertical slice','demo','structure','planning'], priority:'high', source:'', date: Date.now()-86400000*2 },
+  { id:'s7', type:'character', title:'Tizao & Sarashi — Character Notes', status:'backlog',
+    body:'Both female. Tizao is one of Ryder\'s love interests — design aesthetic should contrast Arielle. Sarashi\'s full role TBD but should feel like a rival or foil. Consider different Auren attunements to distinguish their combat roles and visual identity.',
+    tags:['Tizao','Sarashi','character','female','love interest'], priority:'med', source:'', date: Date.now()-86400000 },
+  { id:'s8', type:'reference', title:'Devil May Cry 5 — Style System', status:'backlog',
+    body:'Reference for Sentinel Flow ranking. DMC5 SSS ranking rewards continuous stylish combat without repeating moves. Study the style decay timer and how attacks chain. Key insight: punishment for repetition, reward for variety.',
+    tags:['reference','DMC','combat','style rank','Sentinel Flow'], priority:'med', source:'https://www.devilmaycry.com', date: Date.now()-86400000*8 },
+];
+
+// ────────────────────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem('concordia-v2');
+  entries = saved ? JSON.parse(saved) : [...SEED];
+  render();
+  renderTagCloud();
+  updateCounts();
+  renderKanban();
+  renderRefBoard();
+  refreshAIContext();
+}
+
+function save() {
+  localStorage.setItem('concordia-v2', JSON.stringify(entries));
+  updateCounts();
+  renderTagCloud();
+  refreshAIContext();
+}
+
+// ────────────────────────────────────────────────────────────────
+// VIEW SWITCHING
+// ────────────────────────────────────────────────────────────────
+function switchView(v, btn) {
+  currentView = v;
+  // Sync desktop tabs
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`[data-view="${v}"].nav-tab`).forEach(b => b.classList.add('active'));
+  // Sync mobile tabs
+  document.querySelectorAll('.mob-tab[data-view]').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`.mob-tab[data-view="${v}"]`).forEach(b => b.classList.add('active'));
+
+  document.querySelectorAll('.view-panel').forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
+
+  const panel = document.getElementById('view-' + v);
+  panel.classList.add('active');
+  panel.style.display = (v === 'ai') ? 'flex' : 'block';
+
+  const showToggles = v === 'vault';
+  document.getElementById('view-toggles').style.display = showToggles ? 'flex' : 'none';
+
+  // Close sidebar on mobile when navigating
+  closeSidebar();
+
+  if (v === 'kanban') renderKanban();
+  if (v === 'board') renderRefBoard();
+}
+
+function setSubView(sv, btn) {
+  document.querySelectorAll('.view-toggle').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('cards-grid');
+  if (sv === 'list') {
+    grid.style.gridTemplateColumns = '1fr';
+  } else {
+    grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(280px, 1fr))';
+  }
+}
+
+// ────────────────────────────────────────────────────────────────
+// FILTERS
+// ────────────────────────────────────────────────────────────────
+function setCat(cat, btn) {
+  activeCat = cat;
+  activePrio = null;
+  activeTag = null;
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('[data-prio]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTagCloud();
+  render();
+}
+
+function setPrio(p, btn) {
+  if (activePrio === p) {
+    activePrio = null;
+    btn.classList.remove('active');
+  } else {
+    activePrio = p;
+    document.querySelectorAll('[data-prio]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  render();
+}
+
+function setTag(t) {
+  activeTag = activeTag === t ? null : t;
+  renderTagCloud();
+  render();
+}
+
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sort = document.querySelector('.filter-select').value;
+
+  let list = entries.filter(e => {
+    if (activeCat !== 'all' && e.type !== activeCat) return false;
+    if (activePrio && e.priority !== activePrio) return false;
+    if (activeTag && !(e.tags || []).some(t => t.trim() === activeTag)) return false;
+    if (q) {
+      const hay = [e.title, e.body, ...(e.tags||[])].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === 'date-desc') list.sort((a,b) => b.date - a.date);
+  else if (sort === 'date-asc') list.sort((a,b) => a.date - b.date);
+  else if (sort === 'priority') list.sort((a,b) => PRIO_ORDER[a.priority] - PRIO_ORDER[b.priority]);
+  else list.sort((a,b) => a.title.localeCompare(b.title));
+
+  return list;
+}
+
+// ────────────────────────────────────────────────────────────────
+// RENDER
+// ────────────────────────────────────────────────────────────────
+function render() {
+  const list = getFiltered();
+
+  const labels = { all:'All Entries', idea:'Ideas', mechanic:'Mechanics', character:'Characters', lore:'Lore', visual:'Visual', reference:'References' };
+  const label = activeTag ? `Tag: ${activeTag}` : labels[activeCat] || 'Entries';
+  document.getElementById('section-label').textContent = `${label} — ${list.length} record${list.length !== 1 ? 's' : ''}`;
+  document.getElementById('stat-total').textContent = entries.length;
+
+  const grid = document.getElementById('cards-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-glyph">◈</div>
+      <div class="empty-text">No entries match your filter</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((e, i) => {
+    const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+    const pclass = e.priority === 'high' ? 'p-high' : e.priority === 'med' ? 'p-med' : 'p-low';
+    const date = new Date(e.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    const tags = (e.tags||[]).slice(0,4).map(t => `<span class="card-tag-sm">${t}</span>`).join('');
+    const statusBg = STATUS_COLORS[e.status||'backlog'];
+    const statusTxt = STATUS_TEXT[e.status||'backlog'];
+    const statusLbl = STATUS_LABELS[e.status||'backlog'];
+    return `<div class="card" style="--card-color:${tc.color}; animation-delay:${i*0.03}s" onclick="viewEntry('${e.id}')">
+      <div class="card-type-badge">${tc.label}</div>
+      <div class="card-title">${e.title}</div>
+      <div class="card-preview">${e.body}</div>
+      <div class="card-footer">
+        <div class="card-tags-row">${tags}</div>
+        <span class="priority-badge ${pclass}">${e.priority.toUpperCase()}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <span class="card-date">${date}</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:8px;padding:2px 7px;border-radius:2px;background:${statusBg};color:${statusTxt}">${statusLbl}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateCounts() {
+  const counts = { all: entries.length };
+  Object.keys(TYPE_CFG).forEach(t => {
+    counts[t] = entries.filter(e => e.type === t).length;
+  });
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = counts[k];
+  });
+}
+
+function renderTagCloud() {
+  const all = new Set();
+  entries.filter(e => activeCat === 'all' || e.type === activeCat)
+    .forEach(e => (e.tags||[]).forEach(t => all.add(t.trim())));
+  const cloud = document.getElementById('tag-cloud');
+  cloud.innerHTML = [...all].sort().map(t =>
+    `<button class="tag-pill ${activeTag===t?'active':''}" onclick="setTag('${t.replace(/'/g,"\\'")}')">
+      ${t}
+    </button>`
+  ).join('');
+}
+
+// ────────────────────────────────────────────────────────────────
+// KANBAN
+// ────────────────────────────────────────────────────────────────
+function renderKanban() {
+  const cols = [
+    { key:'backlog', label:'BACKLOG', color:'var(--text-dim)', bg:'rgba(88,88,120,0.08)' },
+    { key:'active',  label:'IN PROGRESS', color:'var(--gold)', bg:'rgba(201,168,76,0.08)' },
+    { key:'done',    label:'DONE', color:'var(--green)', bg:'rgba(74,201,122,0.08)' },
+  ];
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = cols.map(col => {
+    const cards = entries.filter(e => (e.status||'backlog') === col.key);
+    const cardHtml = cards.map(e => {
+      const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+      return `<div class="kanban-card" style="--kcard-color:${tc.color}" onclick="viewEntry('${e.id}')">
+        <div class="kanban-card-type">${tc.label}</div>
+        <div class="kanban-card-title">${e.title}</div>
+        <div class="kanban-card-preview">${e.body}</div>
+      </div>`;
+    }).join('') || `<div style="padding:20px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);opacity:0.4">Empty</div>`;
+
+    return `<div class="kanban-col">
+      <div class="kanban-header" style="color:${col.color};background:${col.bg};border:1px solid ${col.color}22">
+        <span>${col.label}</span>
+        <span style="font-size:10px">${cards.length}</span>
+      </div>
+      <div class="kanban-cards">${cardHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+// ────────────────────────────────────────────────────────────────
+// REFERENCE BOARD
+// ────────────────────────────────────────────────────────────────
+function renderRefBoard() {
+  const board = document.getElementById('ref-board');
+  const list = [...entries].sort((a,b) => b.date - a.date);
+  if (!list.length) {
+    board.innerHTML = `<div class="empty-state"><div class="empty-glyph">◈</div><div class="empty-text">No entries</div></div>`;
+    return;
+  }
+  board.innerHTML = list.map(e => {
+    const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+    const tags = (e.tags||[]).map(t => `<span class="vd-tag">${t}</span>`).join('');
+    const src = e.source ? `<div class="ref-url">↗ ${e.source}</div>` : '';
+    return `<div class="ref-card" style="--card-color:${tc.color}" onclick="viewEntry('${e.id}')">
+      <div class="ref-card-type" style="color:${tc.color}">${tc.label}</div>
+      <div class="ref-card-title">${e.title}</div>
+      <div class="ref-card-body">${e.body}</div>
+      <div class="ref-card-tags">${tags}</div>
+      ${src}
+    </div>`;
+  }).join('');
+}
+
+// ────────────────────────────────────────────────────────────────
+// ENTRY CRUD
+// ────────────────────────────────────────────────────────────────
+function viewEntry(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+  const pclass = e.priority === 'high' ? 'p-high' : e.priority === 'med' ? 'p-med' : 'p-low';
+  const date = new Date(e.date).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+  const statusTxt = STATUS_TEXT[e.status||'backlog'];
+  const statusBg = STATUS_COLORS[e.status||'backlog'];
+  const statusLbl = STATUS_LABELS[e.status||'backlog'];
+
+  document.getElementById('view-detail-body').innerHTML = `
+    <div class="vd-type" style="color:${tc.color}">
+      <span class="vd-type-dot" style="background:${tc.color};box-shadow:0 0 8px ${tc.color}"></span>${tc.label}
+    </div>
+    <div class="vd-title">${e.title}</div>
+    <div class="vd-meta">
+      <span>${date}</span>
+      <span class="priority-badge ${pclass}">${e.priority.toUpperCase()}</span>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 8px;border-radius:2px;background:${statusBg};color:${statusTxt}">${statusLbl}</span>
+    </div>
+    <div class="vd-body">${e.body}</div>
+    <div class="vd-tags">${(e.tags||[]).map(t=>`<span class="vd-tag">${t}</span>`).join('')}</div>
+    ${e.source ? `<div class="vd-source">↗ <a href="${e.source}" target="_blank" style="color:var(--cyan)">${e.source}</a></div>` : ''}
+  `;
+
+  document.getElementById('view-detail-footer').innerHTML = `
+    <button class="btn-del" onclick="closeOverlay('view-overlay');deleteById('${e.id}')">Delete</button>
+    <span class="ml-auto"></span>
+    <button class="btn-cancel" onclick="closeOverlay('view-overlay')">Close</button>
+    <button class="btn-save" onclick="closeOverlay('view-overlay');openEdit('${e.id}')">EDIT</button>
+  `;
+  document.getElementById('view-overlay').style.display = 'flex';
+}
+
+function openNew() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('edit-title').value = '';
+  document.getElementById('edit-type').value = 'idea';
+  document.getElementById('edit-priority').value = 'med';
+  document.getElementById('edit-status').value = 'backlog';
+  document.getElementById('edit-body').value = '';
+  document.getElementById('edit-tags').value = '';
+  document.getElementById('edit-source').value = '';
+  document.getElementById('edit-modal-title').textContent = 'NEW ENTRY';
+  document.getElementById('btn-del').style.display = 'none';
+  document.getElementById('edit-overlay').style.display = 'flex';
+}
+
+function openEdit(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('edit-id').value = e.id;
+  document.getElementById('edit-title').value = e.title;
+  document.getElementById('edit-type').value = e.type;
+  document.getElementById('edit-priority').value = e.priority;
+  document.getElementById('edit-status').value = e.status || 'backlog';
+  document.getElementById('edit-body').value = e.body;
+  document.getElementById('edit-tags').value = (e.tags||[]).join(', ');
+  document.getElementById('edit-source').value = e.source || '';
+  document.getElementById('edit-modal-title').textContent = 'EDIT ENTRY';
+  document.getElementById('btn-del').style.display = 'block';
+  document.getElementById('edit-overlay').style.display = 'flex';
+}
+
+function saveEntry() {
+  const title = document.getElementById('edit-title').value.trim();
+  if (!title) { showToast('⚠ Please add a title.'); return; }
+  const id = document.getElementById('edit-id').value;
+  const data = {
+    id: id || 'e' + Date.now(),
+    title,
+    type: document.getElementById('edit-type').value,
+    priority: document.getElementById('edit-priority').value,
+    status: document.getElementById('edit-status').value,
+    body: document.getElementById('edit-body').value.trim(),
+    tags: document.getElementById('edit-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    source: document.getElementById('edit-source').value.trim(),
+    date: id ? (entries.find(e=>e.id===id)?.date || Date.now()) : Date.now(),
+  };
+  if (id) { const i = entries.findIndex(e=>e.id===id); entries[i] = data; }
+  else entries.unshift(data);
+  save(); render(); renderKanban(); renderRefBoard();
+  closeOverlay('edit-overlay');
+  showToast('✓ Entry saved');
+}
+
+function deleteEntry() {
+  const id = document.getElementById('edit-id').value;
+  deleteById(id);
+  closeOverlay('edit-overlay');
+}
+
+function deleteById(id) {
+  if (!confirm('Remove this entry from the vault?')) return;
+  entries = entries.filter(e => e.id !== id);
+  save(); render(); renderKanban(); renderRefBoard();
+  showToast('Entry removed');
+}
+
+// ────────────────────────────────────────────────────────────────
+// MODAL HELPERS
+// ────────────────────────────────────────────────────────────────
+function closeOverlay(id) { document.getElementById(id).style.display = 'none'; }
+function overlayClose(e, id) { if (e.target.id === id) closeOverlay(id); }
+
+// ────────────────────────────────────────────────────────────────
+// AI ORACLE
+// ────────────────────────────────────────────────────────────────
+function refreshAIContext() {
+  const list = document.getElementById('ai-context-list');
+  if (!list) return;
+  list.innerHTML = entries.slice(0, 20).map(e => {
+    const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+    return `<div class="ctx-entry">
+      <input type="checkbox" checked id="ctx-${e.id}">
+      <span class="ctx-entry-name" style="color:${tc.color}" title="${e.title}">${e.title}</span>
+    </div>`;
+  }).join('');
+}
+
+function getSelectedContext() {
+  return entries.filter(e => {
+    const cb = document.getElementById('ctx-' + e.id);
+    return cb ? cb.checked : true;
+  });
+}
+
+function buildSystemPrompt(ctx) {
+  const entriesText = ctx.map(e =>
+    `[${(TYPE_CFG[e.type]||TYPE_CFG.idea).label}] "${e.title}" (priority: ${e.priority}, status: ${e.status||'backlog'})
+Tags: ${(e.tags||[]).join(', ')}
+${e.body}`
+  ).join('\n\n---\n\n');
+
+  return `You are the Oracle — an AI co-creator for CONCORDIA, a Cinematic Stylish Action RPG being developed by Yonari.
+
+Key established canon:
+- Genre: Cinematic Stylish Action RPG
+- Core mechanic: Sentinel Flow (rhythm-based combat with a style meter)
+- Guardian system: Auren (spectral companions with elemental attunements)
+- Progression: Legacy Resonance (unlocks transformations, lore, abilities)
+- Demo target: 30-45 minute vertical slice
+- Protagonist: Ryder (male, awakened Sentinel)
+- Ryder's love interests: Arielle and Tizao (both female)
+- Ryder's best friend: Paxton (male)
+- Other characters: Sarashi (female, rival/foil), Tizao (female, love interest)
+- Boss in demo: Black General (multi-phase armored antagonist)
+- Influences: Dragon Ball, Solo Leveling, Bleach, DMC, action/fantasy anime
+
+Current vault entries:
+---
+${entriesText}
+---
+
+You help brainstorm, develop, write, and refine any aspect of Concordia — mechanics, lore, characters, visual design, narrative beats, combat systems, boss designs, world-building, story arcs, and more.
+
+Be specific, creative, and game-design-minded. Use the vault context to stay consistent with established ideas. Format responses with clear structure when appropriate. Speak with the confidence of an experienced game designer.`;
+}
+
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  addMessage('user', msg);
+  input.value = '';
+  autoResize(input);
+  input.style.height = '44px';
+
+  document.getElementById('btn-send').disabled = true;
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'msg ai';
+  msgDiv.id = typingId;
+  msgDiv.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('ai-messages').appendChild(msgDiv);
+  scrollMessages();
+
+  const ctx = getSelectedContext();
+  const systemPrompt = buildSystemPrompt(ctx);
+
+  aiHistory.push({ role: 'user', content: msg });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: aiHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text||'').join('') || 'No response.';
+    lastAIResponse = reply;
+    aiHistory.push({ role: 'assistant', content: reply });
+
+    document.getElementById(typingId)?.remove();
+    addMessage('ai', reply);
+  } catch(err) {
+    document.getElementById(typingId)?.remove();
+    addMessage('ai', '⚠ Could not reach Oracle. Check your connection and try again.');
+  }
+  document.getElementById('btn-send').disabled = false;
+}
+
+function addMessage(role, text) {
+  const wrap = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role === 'ai' ? 'AI' : 'YO';
+  const formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="msg-bubble">${formatted}</div>`;
+  wrap.appendChild(div);
+  scrollMessages();
+}
+
+function scrollMessages() {
+  const el = document.getElementById('ai-messages');
+  el.scrollTop = el.scrollHeight;
+}
+
+function quickPrompt(p) {
+  document.getElementById('ai-input').value = p;
+  sendAI();
+}
+
+function saveAIResponse() {
+  if (!lastAIResponse) { showToast('No AI response to save yet'); return; }
+  const e = {
+    id: 'ai-' + Date.now(),
+    title: 'Oracle Response — ' + new Date().toLocaleDateString(),
+    type: 'idea',
+    priority: 'med',
+    status: 'backlog',
+    body: lastAIResponse,
+    tags: ['AI-generated', 'Oracle'],
+    source: '',
+    date: Date.now()
+  };
+  entries.unshift(e);
+  save(); render(); renderKanban(); renderRefBoard();
+  showToast('✓ Oracle response saved to vault');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ────────────────────────────────────────────────────────────────
+// EXPORT PDF
+// ────────────────────────────────────────────────────────────────
+function exportPDF() {
+  const list = getFiltered();
+  const win = window.open('', '_blank');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Concordia Design Vault Export</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #1a1a2e; background: #fff; }
+    h1 { font-family: serif; font-size: 28px; letter-spacing: 0.2em; color: #8a6820; border-bottom: 2px solid #8a6820; padding-bottom: 12px; margin-bottom: 8px; }
+    .export-meta { font-size: 12px; color: #888; margin-bottom: 32px; font-family: monospace; }
+    .entry { margin-bottom: 32px; padding: 20px; border: 1px solid #e0d8c0; border-radius: 6px; border-left: 4px solid #c9a84c; break-inside: avoid; }
+    .entry-type { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #8a6820; margin-bottom: 6px; font-family: monospace; }
+    .entry-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+    .entry-body { font-size: 14px; line-height: 1.75; color: #333; white-space: pre-wrap; margin-bottom: 12px; }
+    .entry-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .entry-tag { font-size: 10px; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; font-family: monospace; color: #666; }
+    .entry-meta { font-size: 10px; color: #aaa; font-family: monospace; }
+    @media print { .entry { break-inside: avoid; } }
+  </style></head><body>
+
+  <h1>CONCORDIA — DESIGN VAULT</h1>
+  <div class="export-meta">Exported ${new Date().toLocaleDateString('en-US',{dateStyle:'long'})} · ${list.length} entries</div>
+  ${list.map(e => {
+    const date = new Date(e.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    const tc = TYPE_CFG[e.type] || TYPE_CFG.idea;
+    return `<div class="entry">
+      <div class="entry-type">${tc.label}</div>
+      <div class="entry-title">${e.title}</div>
+      <div class="entry-body">${e.body}</div>
+      <div class="entry-tags">${(e.tags||[]).map(t=>`<span class="entry-tag">${t}</span>`).join('')}</div>
+      <div class="entry-meta">${date} · ${e.priority.toUpperCase()} · ${(e.status||'backlog').toUpperCase()}${e.source ? ' · ' + e.source : ''}</div>
+    </div>`;
+  }).join('')}
+  </body></html>`;
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 500);
+}
+
+// ────────────────────────────────────────────────────────────────
+// TOAST
+// ────────────────────────────────────────────────────────────────
+function showToast(msg) {
+const t = document.createElement(‘div’);
+t.className = ‘toast’;
+t.textContent = msg;
+document.body.appendChild(t);
+setTimeout(() => t.remove(), 3000);
+}
+
+// ────────────────────────────────────────────────────────────────
+// IMAGE FORGE
+// ────────────────────────────────────────────────────────────────
+let forgeGallery = []; // { id, url, subject, style, mood, aspect, prompt, saved, ts }
+let selectedStyle = ‘Cinematic anime concept art’;
+let selectedMood = ‘dramatic chiaroscuro lighting’;
+let selectedAspect = ‘16:9’;
+
+// Load gallery from localStorage
+function loadGallery() {
+const saved = localStorage.getItem(‘concordia-gallery’);
+if (saved) {
+try { forgeGallery = JSON.parse(saved); } catch(e) { forgeGallery = []; }
+}
+renderGallery();
+}
+
+function saveGallery() {
+// Only persist saved items + limit session items to last 20
+const toSave = forgeGallery.filter(g => g.saved).concat(
+forgeGallery.filter(g => !g.saved).slice(-20)
+);
+localStorage.setItem(‘concordia-gallery’, JSON.stringify(toSave));
+}
+
+function selectStyle(btn) {
+document.querySelectorAll(’#style-chips .style-chip’).forEach(b => b.classList.remove(‘selected’));
+btn.classList.add(‘selected’);
+selectedStyle = btn.dataset.style;
+updatePromptPreview();
+}
+
+function selectMood(btn) {
+document.querySelectorAll(’#mood-chips .style-chip’).forEach(b => b.classList.remove(‘selected’));
+btn.classList.add(‘selected’);
+selectedMood = btn.dataset.mood;
+updatePromptPreview();
+}
+
+function selectAspect(btn) {
+document.querySelectorAll(’#aspect-chips .aspect-chip’).forEach(b => b.classList.remove(‘selected’));
+btn.classList.add(‘selected’);
+selectedAspect = btn.dataset.aspect;
+}
+
+function setSubject(text) {
+document.getElementById(‘forge-subject’).value = text;
+updatePromptPreview();
+}
+
+function updatePromptPreview() {
+const subject = document.getElementById(‘forge-subject’)?.value?.trim() || ‘’;
+const enhance = document.getElementById(‘ai-enhance’)?.checked;
+if (!subject) {
+document.getElementById(‘forge-prompt-preview’).textContent = ‘Enter a subject above to preview prompt…’;
+return;
+}
+const base = buildBasePrompt(subject);
+document.getElementById(‘forge-prompt-preview’).textContent =
+enhance ? `[Oracle will enhance] ${base}` : base;
+}
+
+function buildBasePrompt(subject) {
+return `${subject}, ${selectedStyle}, ${selectedMood}, masterpiece quality, highly detailed, 8K resolution, professional game concept art`;
+}
+
+document.addEventListener(‘DOMContentLoaded’, () => {
+const sub = document.getElementById(‘forge-subject’);
+if (sub) sub.addEventListener(‘input’, updatePromptPreview);
+const chk = document.getElementById(‘ai-enhance’);
+if (chk) chk.addEventListener(‘change’, updatePromptPreview);
+});
+
+function copyPrompt() {
+const preview = document.getElementById(‘forge-prompt-preview’).textContent;
+navigator.clipboard.writeText(preview).then(() => showToast(‘Prompt copied’));
+}
+
+async function generateImage() {
+const subject = document.getElementById(‘forge-subject’).value.trim();
+if (!subject) { showToast(‘⚠ Enter a subject first’); return; }
+
+const btn = document.getElementById(‘btn-forge’);
+btn.disabled = true;
+btn.innerHTML = ‘<span class="btn-forge-spin">◈</span> FORGING…’;
+
+// Add skeleton to gallery
+const skeletonId = ‘sk-’ + Date.now();
+addSkeleton(skeletonId);
+
+let finalPrompt = buildBasePrompt(subject);
+
+// AI enhancement
+const enhance = document.getElementById(‘ai-enhance’).checked;
+if (enhance) {
+try {
+const enhRes = await fetch(‘https://api.anthropic.com/v1/messages’, {
+method: ‘POST’,
+headers: { ‘Content-Type’: ‘application/json’ },
+body: JSON.stringify({
+model: ‘claude-sonnet-4-20250514’,
+max_tokens: 1000,
+system: `You are an expert image prompt engineer specializing in action RPG game concept art.
+You are creating prompts for Concordia, a Cinematic Stylish Action RPG with these visual characteristics:
+
+- Inspired by Dragon Ball, Solo Leveling, Bleach, Devil May Cry
+- Dark, dramatic environments with golden/amber energy aesthetics
+- Characters have resonance auras, fractured armor, glowing eyes
+- Cinematic camera angles, dynamic poses, explosive energy
+- High contrast lighting with deep shadows
+
+Given a subject description and style, write a rich, detailed image generation prompt (2-3 sentences max, no bullet points).
+Focus on: composition, lighting, color palette, mood, artistic details.
+Do NOT include the words “generate” or “create” or “make”. Just write the prompt directly.
+Return ONLY the enhanced prompt, nothing else.`, messages: [{ role: 'user', content: `Subject: ${subject}\nStyle: ${selectedStyle}\nMood: ${selectedMood}\n\nWrite an enhanced image prompt:` }]
+})
+});
+const enhData = await enhRes.json();
+const enhanced = enhData.content?.map(c => c.text||’’).join(’’).trim();
+if (enhanced) finalPrompt = enhanced;
+} catch(e) {
+// Fall back to base prompt silently
+}
+}
+
+// Build Pollinations URL (free, no API key, high quality)
+const aspectMap = {
+‘1:1’:  { w:1024, h:1024 },
+‘16:9’: { w:1280, h:720 },
+‘9:16’: { w:720,  h:1280 },
+‘4:3’:  { w:1024, h:768 },
+‘3:4’:  { w:768,  h:1024 },
+‘21:9’: { w:1344, h:576 },
+};
+const { w, h } = aspectMap[selectedAspect] || aspectMap[‘16:9’];
+const seed = Math.floor(Math.random() * 999999);
+const encodedPrompt = encodeURIComponent(finalPrompt);
+const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${w}&height=${h}&seed=${seed}&model=flux&nologo=true&enhance=true`;
+
+// Wait for image to load
+try {
+await preloadImage(imageUrl);
+removeSkeleton(skeletonId);
+const item = {
+id: ‘img-’ + Date.now(),
+url: imageUrl,
+subject: subject,
+style: selectedStyle,
+mood: selectedMood,
+aspect: selectedAspect,
+prompt: finalPrompt,
+saved: false,
+session: true,
+ts: Date.now()
+};
+forgeGallery.unshift(item);
+saveGallery();
+renderGallery();
+showToast(‘✓ Image forged’);
+} catch(e) {
+removeSkeleton(skeletonId);
+showToast(‘⚠ Generation failed — try again’);
+}
+
+btn.disabled = false;
+btn.innerHTML = ‘✦ FORGE IMAGE’;
+}
+
+function preloadImage(url) {
+return new Promise((resolve, reject) => {
+const img = new Image();
+img.onload = resolve;
+img.onerror = () => {
+// Pollinations sometimes needs a retry
+setTimeout(() => {
+const img2 = new Image();
+img2.onload = resolve;
+img2.onerror = reject;
+img2.src = url + ‘&t=’ + Date.now();
+}, 2000);
+};
+img.src = url;
+// Timeout after 45s
+setTimeout(() => reject(new Error(‘timeout’)), 45000);
+});
+}
+
+function addSkeleton(id) {
+const grid = document.getElementById(‘gallery-grid’);
+// Clear empty state
+const empty = grid.querySelector(’.forge-empty’);
+if (empty) empty.remove();
+
+const sk = document.createElement(‘div’);
+sk.className = ‘gen-skeleton’;
+sk.id = id;
+sk.innerHTML = `<div class="gen-skeleton-img">
+<div class="gen-skeleton-inner">
+<div class="gen-spinner"></div>
+<div class="gen-label">FORGING IMAGE…</div>
+</div>
+
+  </div>`;
+  grid.prepend(sk);
+}
+
+function removeSkeleton(id) {
+document.getElementById(id)?.remove();
+}
+
+function renderGallery() {
+const filter = document.getElementById(‘gallery-filter’)?.value || ‘all’;
+let items = forgeGallery;
+if (filter === ‘saved’) items = items.filter(i => i.saved);
+if (filter === ‘session’) items = items.filter(i => i.session);
+
+document.getElementById(‘gallery-count’).textContent = `${items.length} image${items.length !== 1 ? 's' : ''}`;
+
+const grid = document.getElementById(‘gallery-grid’);
+if (!items.length) {
+grid.innerHTML = `<div class="forge-empty" style="column-span:all"> <div class="forge-empty-glyph">🎨</div> <div class="forge-empty-text">Gallery Empty</div> <div class="forge-empty-sub">Set your subject and style, then hit Forge Image to generate concept art for Concordia.</div> </div>`;
+return;
+}
+
+grid.innerHTML = items.map(item => {
+const savedClass = item.saved ? ‘save’ : ‘’;
+const savedLabel = item.saved ? ‘✓ Saved’ : ‘💾 Save’;
+const date = new Date(item.ts).toLocaleDateString(‘en-US’, { month:‘short’, day:‘numeric’ });
+return `<div class="gallery-item" id="gi-${item.id}"> <img class="gallery-img" src="${item.url}" alt="${item.subject}" loading="lazy" onclick="openLightbox('${item.url.replace(/'/g,"\\'")}')"> <div class="gallery-img-meta"> <div class="gallery-img-subject">${item.subject.slice(0,60)}${item.subject.length > 60 ? '…' : ''}</div> <div class="gallery-img-style">${item.style} · ${date}</div> </div> <div class="gallery-img-actions"> <button class="img-action-btn ${savedClass}" onclick="saveImageToVault('${item.id}')" id="save-btn-${item.id}">${savedLabel}</button> <button class="img-action-btn" onclick="downloadImage('${item.url.replace(/'/g,"\\'")}','${item.subject.slice(0,30).replace(/'/g,"\\'")}')">⬇ Download</button> <button class="img-action-btn" onclick="copyPromptById('${item.id}')">Copy Prompt</button> <button class="img-action-btn" style="margin-left:auto;color:var(--red);border-color:var(--red-dim)" onclick="deleteImage('${item.id}')">✕</button> </div> </div>`;
+}).join(’’);
+}
+
+function openLightbox(url) {
+const lb = document.createElement(‘div’);
+lb.className = ‘lightbox’;
+lb.innerHTML = `<button class="lightbox-close" onclick="this.parentElement.remove()">✕ close</button> <img class="lightbox-img" src="${url}" onclick="event.stopPropagation()">`;
+lb.onclick = () => lb.remove();
+document.body.appendChild(lb);
+}
+
+function saveImageToVault(id) {
+const item = forgeGallery.find(i => i.id === id);
+if (!item) return;
+item.saved = true;
+
+// Add as visual entry in vault
+const entry = {
+id: ‘visual-’ + Date.now(),
+title: `Concept Art: ${item.subject.slice(0,50)}`,
+type: ‘visual’,
+priority: ‘med’,
+status: ‘active’,
+body: `Generated concept art.\n\nStyle: ${item.style}\nMood: ${item.mood}\nAspect: ${item.aspect}\n\nPrompt used:\n${item.prompt}`,
+tags: [‘AI-generated’, ‘concept art’, ‘Image Forge’, item.style.split(’ ’)[0].toLowerCase()],
+source: item.url,
+date: Date.now()
+};
+entries.unshift(entry);
+save(); render(); renderKanban(); renderRefBoard();
+saveGallery();
+renderGallery();
+showToast(‘✓ Image saved to vault as Visual entry’);
+}
+
+function downloadImage(url, name) {
+const a = document.createElement(‘a’);
+a.href = url;
+a.download = `concordia-${name.replace(/\s+/g,'-')}-${Date.now()}.jpg`;
+a.target = ‘_blank’;
+a.click();
+showToast(‘Download started…’);
+}
+
+function copyPromptById(id) {
+const item = forgeGallery.find(i => i.id === id);
+if (!item) return;
+navigator.clipboard.writeText(item.prompt).then(() => showToast(‘Prompt copied’));
+}
+
+function deleteImage(id) {
+forgeGallery = forgeGallery.filter(i => i.id !== id);
+saveGallery();
+renderGallery();
+}
+
+function clearGallery() {
+if (!confirm(‘Clear all images from gallery? Saved vault entries will remain.’)) return;
+forgeGallery = forgeGallery.filter(i => i.saved);
+saveGallery();
+renderGallery();
+showToast(‘Gallery cleared’);
+}
+
+// ────────────────────────────────────────────────────────────────
+// MOBILE SIDEBAR
+// ────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+const sb = document.querySelector(’.sidebar’);
+const ov = document.getElementById(‘sidebar-overlay’);
+const isOpen = sb.classList.contains(‘open’);
+if (isOpen) { sb.classList.remove(‘open’); ov.classList.remove(‘open’); }
+else { sb.classList.add(‘open’); ov.classList.add(‘open’); }
+}
+function closeSidebar() {
+document.querySelector(’.sidebar’).classList.remove(‘open’);
+document.getElementById(‘sidebar-overlay’).classList.remove(‘open’);
+}
+
+// ────────────────────────────────────────────────────────────────
+// EXPORT / IMPORT JSON
+// ────────────────────────────────────────────────────────────────
+function exportJSON() {
+const data = {
+version: 2,
+exported: new Date().toISOString(),
+entries: entries,
+gallery: forgeGallery.filter(g => g.saved)
+};
+const blob = new Blob([JSON.stringify(data, null, 2)], { type: ‘application/json’ });
+const url = URL.createObjectURL(blob);
+const a = document.createElement(‘a’);
+a.href = url;
+a.download = `concordia-vault-${new Date().toISOString().slice(0,10)}.json`;
+a.click();
+URL.revokeObjectURL(url);
+showToast(‘✓ Vault exported — save the file somewhere safe’);
+}
+
+function importJSON(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (e) => {
+try {
+const data = JSON.parse(e.target.result);
+// Support both raw array and wrapped object
+const imported = Array.isArray(data) ? data : (data.entries || []);
+const importedGallery = Array.isArray(data) ? [] : (data.gallery || []);
+
+```
+  if (!imported.length) { showToast('⚠ No entries found in file'); return; }
+
+  const choice = confirm(
+    `Found ${imported.length} entries in the file.\n\nOK = Merge with existing vault\nCancel = Replace vault (clears current data)`
+  );
+
+  if (choice) {
+    // Merge — skip duplicates by id
+    const existingIds = new Set(entries.map(e => e.id));
+    const newEntries = imported.filter(e => !existingIds.has(e.id));
+    entries = [...newEntries, ...entries];
+    // Merge gallery
+    const existingGIds = new Set(forgeGallery.map(g => g.id));
+    const newGallery = importedGallery.filter(g => !existingGIds.has(g.id));
+    forgeGallery = [...newGallery, ...forgeGallery];
+    showToast(`✓ Merged ${newEntries.length} new entries`);
+  } else {
+    entries = imported;
+    forgeGallery = importedGallery;
+    showToast(`✓ Vault replaced with ${imported.length} entries`);
+  }
+
+  save(); render(); renderKanban(); renderRefBoard(); renderGallery();
+} catch(err) {
+  showToast('⚠ Invalid file — could not import');
+}
+// Reset file input
+event.target.value = '';
+```
+
+};
+reader.readAsText(file);
+}
+
+// ────────────────────────────────────────────────────────────────
+// BOOT
+// ────────────────────────────────────────────────────────────────
+init();
+loadGallery();
+
+</body>
+</html>
